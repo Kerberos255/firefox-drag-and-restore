@@ -7,6 +7,7 @@ const DEFAULTS = Object.freeze({
   dragEnabled: true,
   dragTextSearch: false,
   dragImage: true,
+  linkedImageAction: "image",
   openInBackground: false,
   newTabPosition: "end",
   minDistance: 8
@@ -74,8 +75,32 @@ async function openDragTarget(message, sender) {
     return;
   }
 
-  if (kind === "image" && !settings.dragImage) return;
+  if (kind === "linked-image") {
+    const imageUrl = settings.dragImage && validOpenableUrl(value) ? value : null;
+    const linkUrl = validOpenableUrl(message.linkUrl) ? message.linkUrl : null;
+    const preference = ["image", "link", "both"].includes(settings.linkedImageAction)
+      ? settings.linkedImageAction : "image";
 
+    // Preserve image-first behavior; disabled image dragging falls back to links.
+    const ordered = preference === "link"
+      ? [linkUrl, imageUrl]
+      : [imageUrl, linkUrl];
+    const chosen = preference === "both"
+      ? [...new Set(ordered.filter(Boolean))]
+      : ordered.filter(Boolean).slice(0, 1);
+    if (!chosen.length) return;
+    const base = await createTabOptions(settings, sender);
+    for (const [offset, url] of chosen.entries()) {
+      await browser.tabs.create({
+        ...base,
+        ...(Number.isInteger(base.index) ? { index: base.index + offset } : {}),
+        url
+      });
+    }
+    return;
+  }
+
+  if (kind === "image" && !settings.dragImage) return;
   if ((kind === "link" || kind === "image") && validOpenableUrl(value)) {
     await browser.tabs.create(await createTabOptions(settings, sender, { url: value }));
   }
@@ -87,10 +112,12 @@ browser.runtime.onMessage.addListener((message, sender) => {
 });
 
 async function getClosedTabs(windowId, maxResults = 25) {
-  const sessions = await browser.sessions.getRecentlyClosed({ maxResults });
-  return sessions.filter((session) => {
-    return session.tab && (windowId == null || session.tab.windowId === windowId);
-  });
+  // Firefox only exposes up to 25 most-recent sessions per query globally.
+  // Filter by window *after* fetching them, then apply the requested limit.
+  const sessions = await browser.sessions.getRecentlyClosed({ maxResults: 25 });
+  return sessions
+    .filter((session) => session.tab && (windowId == null || session.tab.windowId === windowId))
+    .slice(0, Math.max(0, Math.min(25, maxResults)));
 }
 
 async function getFocusedWindowId() {
@@ -192,21 +219,31 @@ browser.menus.onClicked.addListener((info, tab) => {
   }
 });
 
-browser.sessions.onChanged.addListener(() => {
-  rebuildActionMenu().catch(console.error);
-});
+// Serialize menu rebuilding and coalesce bursty focus/session changes.
+let menuUpdating = false;
+let menuRefreshRequested = false;
+async function scheduleMenuRebuild() {
+  menuRefreshRequested = true;
+  if (menuUpdating) return;
+  menuUpdating = true;
+  try {
+    while (menuRefreshRequested) {
+      menuRefreshRequested = false;
+      try {
+        await rebuildActionMenu();
+      } catch (error) {
+        console.error("Drag & Restore menu refresh failed", error);
+      }
+    }
+  } finally {
+    menuUpdating = false;
+  }
+}
 
-browser.windows.onFocusChanged.addListener(() => {
-  rebuildActionMenu().catch(console.error);
-});
-
-browser.runtime.onInstalled.addListener(() => {
-  rebuildActionMenu().catch(console.error);
-});
-
-browser.runtime.onStartup.addListener(() => {
-  rebuildActionMenu().catch(console.error);
-});
+browser.sessions.onChanged.addListener(() => { scheduleMenuRebuild(); });
+browser.windows.onFocusChanged.addListener(() => { scheduleMenuRebuild(); });
+browser.runtime.onInstalled.addListener(() => { scheduleMenuRebuild(); });
+browser.runtime.onStartup.addListener(() => { scheduleMenuRebuild(); });
 
 // Also initialize when the background event page is first created.
-rebuildActionMenu().catch(console.error);
+scheduleMenuRebuild();

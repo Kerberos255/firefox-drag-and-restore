@@ -5,6 +5,7 @@ const DEFAULTS = {
   dragEnabled: true,
   dragTextSearch: false,
   dragImage: true,
+  linkedImageAction: "image",
   openInBackground: false,
   newTabPosition: "end",
   minDistance: 8
@@ -30,12 +31,12 @@ async function load() {
   document.getElementById("dragTextSearch").checked =
     Boolean(settings.dragTextSearch && searchConsent);
   document.getElementById("minDistance").value = settings.minDistance;
+  document.getElementById("linkedImageAction").value =
+    ["image", "link", "both"].includes(settings.linkedImageAction)
+      ? settings.linkedImageAction : "image";
 
-  const position = settings.newTabPosition === "after-current" ? "after-current" : "end";
-  const positionInput = document.querySelector(
-    `input[name="newTabPosition"][value="${position}"]`
-  );
-  if (positionInput) positionInput.checked = true;
+  document.getElementById("newTabPosition").value =
+    settings.newTabPosition === "after-current" ? "after-current" : "end";
 
   if (settings.dragTextSearch && !searchConsent) {
     await browser.storage.local.set({ dragTextSearch: false });
@@ -54,15 +55,13 @@ function showStatus(messageKey) {
 }
 
 async function saveOrdinarySettings() {
-  const selectedPosition = document.querySelector(
-    'input[name="newTabPosition"]:checked'
-  )?.value;
-
   await browser.storage.local.set({
     dragEnabled: document.getElementById("dragEnabled").checked,
     dragImage: document.getElementById("dragImage").checked,
+    linkedImageAction: document.getElementById("linkedImageAction").value,
     openInBackground: document.getElementById("openInBackground").checked,
-    newTabPosition: selectedPosition === "after-current" ? "after-current" : "end",
+    newTabPosition: document.getElementById("newTabPosition").value === "after-current"
+      ? "after-current" : "end",
     minDistance: Math.min(
       64,
       Math.max(4, Number(document.getElementById("minDistance").value) || 8)
@@ -105,14 +104,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     (event) => handleTextSearchToggle(event).catch(console.error)
   );
 
-  for (const id of ["dragEnabled", "dragImage", "openInBackground", "minDistance"]) {
+  for (const id of ["dragEnabled", "dragImage", "linkedImageAction", "newTabPosition", "openInBackground", "minDistance"]) {
     document.getElementById(id).addEventListener(
       "change",
       () => saveOrdinarySettings().catch(console.error)
     );
   }
 
-  for (const input of document.querySelectorAll('input[name="newTabPosition"]')) {
-    input.addEventListener("change", () => saveOrdinarySettings().catch(console.error));
-  }
 });

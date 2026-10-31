@@ -31,6 +31,12 @@
   "optionsTitle": {
     "message": "Drag & Restore 设置"
   },
+  "featureGroupHeading": {
+    "message": "功能开关"
+  },
+  "behaviorGroupHeading": {
+    "message": "拖拽行为"
+  },
   "dragEnabledLabel": {
     "message": "启用超级拖拽"
   },
@@ -63,5 +69,17 @@
   },
   "searchPermissionDenied": {
     "message": "未授权文字搜索"
+  },
+  "linkedImageActionLabel": {
+    "message": "图片包含在链接中时"
+  },
+  "linkedImageActionImage": {
+    "message": "图片优先（默认）"
+  },
+  "linkedImageActionLink": {
+    "message": "链接优先"
+  },
+  "linkedImageActionBoth": {
+    "message": "图片与链接都打开"
   }
 }

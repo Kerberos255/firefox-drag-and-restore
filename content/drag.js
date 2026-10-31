@@ -49,14 +49,12 @@ function dragPayload(event) {
   if (!element) return null;
 
   const image = element.closest("img");
-  if (image?.src) {
-    return { kind: "image", value: image.src };
-  }
-
   const link = element.closest("a[href]");
-  if (link?.href) {
-    return { kind: "link", value: link.href };
+  if (image?.src && link?.href) {
+    return { kind: "linked-image", value: image.src, linkUrl: link.href };
   }
+  if (image?.src) return { kind: "image", value: image.src };
+  if (link?.href) return { kind: "link", value: link.href };
 
   const transfer = event.dataTransfer;
   const uri =
@@ -102,15 +100,36 @@ document.addEventListener(
 document.addEventListener(
   "dragover",
   (event) => {
-    if (!settings.dragEnabled || !dragState || isEditableTarget(event)) return;
+    if (!settings.dragEnabled || !dragState) return;
+    if (isEditableTarget(event) ||
+        (dragState.kind === "text" && !settings.dragTextSearch) ||
+        (dragState.kind === "image" && !settings.dragImage)) {
+      dragState.lastEligibleOver = null;
+      return;
+    }
 
-    if (dragState.kind === "text" && !settings.dragTextSearch) return;
-    if (dragState.kind === "image" && !settings.dragImage) return;
-
+    // Some Firefox drag flows fire dragend without a drop event. Remember the
+    // last eligible in-page position so we can recover that gesture safely.
     event.preventDefault();
+    dragState.lastEligibleOver = {
+      x: event.screenX,
+      y: event.screenY,
+      at: Date.now()
+    };
   },
   true
 );
+
+function openDraggedContent(state) {
+  browser.runtime.sendMessage({
+    type: "drag-open",
+    kind: state.kind,
+    value: state.value,
+    ...(state.kind === "linked-image" ? { linkUrl: state.linkUrl } : {})
+  }).catch((error) => {
+    console.warn("Drag & Restore: failed to open dragged content", error);
+  });
+}
 
 document.addEventListener(
   "drop",
@@ -132,19 +151,41 @@ document.addEventListener(
     event.preventDefault();
     event.stopPropagation();
 
-    browser.runtime.sendMessage({
-      type: "drag-open",
-      kind: state.kind,
-      value: state.value
-    }).catch(() => {});
+    openDraggedContent(state);
   },
   true
 );
 
 document.addEventListener(
   "dragend",
-  () => {
+  (event) => {
+    const state = dragState;
     dragState = null;
+    if (!state || !settings.dragEnabled || !state.lastEligibleOver) return;
+
+    const over = state.lastEligibleOver;
+    // Only recover a recent drag that ended at the last allowed in-page
+    // destination. No fallback for off-page drops, editing targets, or an old
+    // drag that was abandoned. A normal drop already clears dragState.
+    if (Date.now() - over.at > 1000) return;
+    if (event.screenX || event.screenY) {
+      const distanceFromPageTarget = Math.hypot(event.screenX - over.x, event.screenY - over.y);
+      if (distanceFromPageTarget > 50) return;
+    }
+    const distance = Math.hypot(over.x - state.startX, over.y - state.startY);
+    const minDistance = Math.max(4, Number(settings.minDistance) || 8);
+    if (distance < minDistance) return;
+
+    openDraggedContent(state);
   },
   true
 );
+
+window.addEventListener("blur", () => {
+  // A drag leaving Firefox should never create a new tab from dragend.
+  dragState = null;
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") dragState = null;
+}, true);

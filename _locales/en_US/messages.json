@@ -31,6 +31,12 @@
   "optionsTitle": {
     "message": "Drag & Restore settings"
   },
+  "featureGroupHeading": {
+    "message": "Features"
+  },
+  "behaviorGroupHeading": {
+    "message": "Drag behavior"
+  },
   "dragEnabledLabel": {
     "message": "Enable super drag"
   },
@@ -63,5 +69,17 @@
   },
   "searchPermissionDenied": {
     "message": "Text-search permission not granted"
+  },
+  "linkedImageActionLabel": {
+    "message": "When an image is also a link"
+  },
+  "linkedImageActionImage": {
+    "message": "Image first (default)"
+  },
+  "linkedImageActionLink": {
+    "message": "Link first"
+  },
+  "linkedImageActionBoth": {
+    "message": "Open both image and link"
   }
 }

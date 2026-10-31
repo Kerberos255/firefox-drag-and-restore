@@ -10,42 +10,54 @@
   <main>
     <h1 data-i18n="optionsTitle">Drag & Restore</h1>
 
-    <label class="row">
-      <input id="dragEnabled" type="checkbox">
-      <span data-i18n="dragEnabledLabel">启用超级拖拽</span>
-    </label>
+    <section class="settings-group" aria-labelledby="featureHeading">
+      <h2 id="featureHeading" data-i18n="featureGroupHeading">功能开关</h2>
+      <div class="settings-rows">
+        <label class="toggle">
+          <input id="dragEnabled" type="checkbox">
+          <span data-i18n="dragEnabledLabel">启用超级拖拽</span>
+        </label>
+        <label class="toggle">
+          <input id="dragTextSearch" type="checkbox">
+          <span data-i18n="dragTextSearchLabel">拖拽文字时使用默认搜索引擎搜索</span>
+        </label>
+        <label class="toggle">
+          <input id="dragImage" type="checkbox">
+          <span data-i18n="dragImageLabel">拖拽图片时打开图片</span>
+        </label>
+        <label class="toggle">
+          <input id="openInBackground" type="checkbox">
+          <span data-i18n="openInBackgroundLabel">在后台标签页打开拖拽内容</span>
+        </label>
+      </div>
+    </section>
 
-    <label class="row">
-      <input id="dragTextSearch" type="checkbox">
-      <span data-i18n="dragTextSearchLabel">拖拽文字时使用默认搜索引擎搜索</span>
-    </label>
+    <section class="settings-group" aria-labelledby="behaviorHeading">
+      <h2 id="behaviorHeading" data-i18n="behaviorGroupHeading">拖拽行为</h2>
+      <div class="settings-rows">
+        <label class="setting-choice">
+          <span data-i18n="linkedImageActionLabel">图片包含在链接中时</span>
+          <select id="linkedImageAction">
+            <option value="image" data-i18n="linkedImageActionImage">图片优先（默认）</option>
+            <option value="link" data-i18n="linkedImageActionLink">链接优先</option>
+            <option value="both" data-i18n="linkedImageActionBoth">图片与链接都打开</option>
+          </select>
+        </label>
 
-    <label class="row">
-      <input id="dragImage" type="checkbox">
-      <span data-i18n="dragImageLabel">拖拽图片时打开图片</span>
-    </label>
+        <label class="setting-choice">
+          <span data-i18n="newTabPositionLabel">拖拽新标签页位置</span>
+          <select id="newTabPosition">
+            <option value="end" data-i18n="newTabPositionEnd">所有标签页之后</option>
+            <option value="after-current" data-i18n="newTabPositionAfterCurrent">当前标签页之后</option>
+          </select>
+        </label>
 
-    <label class="row">
-      <input id="openInBackground" type="checkbox">
-      <span data-i18n="openInBackgroundLabel">在后台标签页打开拖拽内容</span>
-    </label>
-
-    <fieldset>
-      <legend data-i18n="newTabPositionLabel">拖拽新标签页位置</legend>
-      <label class="row">
-        <input type="radio" name="newTabPosition" value="end">
-        <span data-i18n="newTabPositionEnd">所有标签页之后</span>
-      </label>
-      <label class="row">
-        <input type="radio" name="newTabPosition" value="after-current">
-        <span data-i18n="newTabPositionAfterCurrent">当前标签页之后</span>
-      </label>
-    </fieldset>
-
-    <label class="distance">
-      <span data-i18n="minDistanceLabel">最小拖拽距离（像素）</span>
-      <input id="minDistance" type="number" min="4" max="64" step="1">
-    </label>
+        <label class="setting-choice">
+          <span data-i18n="minDistanceLabel">最小拖拽距离（像素）</span>
+          <input id="minDistance" type="number" min="4" max="64" step="1">
+        </label>
+      </div>
+    </section>
 
     <p class="hint" data-i18n="privacyHint">所有功能均在本地运行，不收集或上传数据。</p>
     <p id="saved" class="saved" aria-live="polite"></p>

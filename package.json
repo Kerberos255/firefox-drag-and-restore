@@ -1,9 +1,9 @@
 {
   "name": "drag-and-restore",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "license": "MIT",
   "scripts": {
-    "test": "node tests/smoke.mjs"
+    "test": "node tests/smoke.mjs && node tests/regression.mjs && node tests/gesture.mjs"
   }
 }
