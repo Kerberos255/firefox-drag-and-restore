@@ -10,7 +10,7 @@ function assert(value, message) {
 }
 
 assert(manifest.manifest_version === 3, "manifest_version must be 3");
-assert(manifest.version === "1.2", "manifest version must be 1.2");
+assert(manifest.version === "1.3", "manifest version must be 1.3");
 assert(Number.parseFloat(manifest.browser_specific_settings.gecko.strict_min_version) >= 140,
   "strict_min_version must support data_collection_permissions");
 const dataPermissions = manifest.browser_specific_settings.gecko.data_collection_permissions;
@@ -65,20 +65,36 @@ assert(background.includes('options.index = tabs.length'),
   "end placement must explicitly append after all tabs");
 assert(options.includes('newTabPosition: "end"'),
   "options default new-tab position missing");
-assert(optionsHtml.includes('<select id="newTabPosition">'),
-  "new-tab placement must use a dropdown");
-assert(optionsHtml.includes('<option value="end"'),
+assert(optionsHtml.includes('id="linkedImageAction"') && optionsHtml.includes('role="radiogroup"'),
+  "linked-image setting must expose an accessible segmented radiogroup");
+assert(optionsHtml.includes('id="newTabPosition"') && optionsHtml.includes('name="newTabPosition" value="end"'),
   "end-of-tabs option missing from settings UI");
-assert(optionsHtml.includes('<option value="after-current"'),
+assert(optionsHtml.includes('name="newTabPosition" value="after-current"'),
   "after-current option missing from settings UI");
+assert(optionsHtml.includes('id="minDistanceRange"') && optionsHtml.includes('id="minDistance"'),
+  "minimum drag distance must provide both slider and numeric input");
 assert(optionsHtml.includes('class="settings-group"'),
   "settings must be grouped into sections");
-assert(options.includes('document.getElementById("newTabPosition").value'),
-  "new-tab placement must read and save the dropdown");
+assert(options.includes('getRadioValue("newTabPosition"') && options.includes('syncDistanceControls'),
+  "options script must read/save segmented controls and echo clamped distance");
 
 for (const locale of ["zh_CN", "en_US"]) {
   const messages = JSON.parse(fs.readFileSync(path.join(root, `_locales/${locale}/messages.json`), "utf8"));
-  for (const key of ["newTabPositionLabel", "newTabPositionEnd", "newTabPositionAfterCurrent"]) {
+  for (const key of [
+    "optionsSubtitle",
+    "dragEnabledHint",
+    "dragTextSearchHint",
+    "dragImageHint",
+    "openInBackgroundHint",
+    "minDistanceHint",
+    "newTabPositionLabel",
+    "newTabPositionEnd",
+    "newTabPositionAfterCurrent",
+    "linkedImageActionLabel",
+    "linkedImageActionImage",
+    "linkedImageActionLink",
+    "linkedImageActionBoth"
+  ]) {
     assert(messages[key]?.message, `${locale}: missing localization key ${key}`);
   }
 }

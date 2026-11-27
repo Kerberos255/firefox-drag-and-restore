@@ -29,7 +29,10 @@
     "message": "未命名标签页"
   },
   "optionsTitle": {
-    "message": "Drag & Restore 设置"
+    "message": "Drag & Restore"
+  },
+  "optionsSubtitle": {
+    "message": "超级拖拽与已关闭标签页恢复"
   },
   "featureGroupHeading": {
     "message": "功能开关"
@@ -40,29 +43,44 @@
   "dragEnabledLabel": {
     "message": "启用超级拖拽"
   },
+  "dragEnabledHint": {
+    "message": "在网页中拖动链接、图片或文字并释放，即可在新标签页打开"
+  },
   "dragTextSearchLabel": {
-    "message": "拖拽文字时使用默认搜索引擎搜索（首次启用会请求授权）"
+    "message": "拖拽文字使用默认搜索引擎"
+  },
+  "dragTextSearchHint": {
+    "message": "首次开启会请求 Firefox 搜索词授权"
   },
   "dragImageLabel": {
-    "message": "拖拽图片时打开图片"
+    "message": "拖拽图片时打开原图"
+  },
+  "dragImageHint": {
+    "message": "关闭后，拖拽带链接的图片会自动打开外层链接"
   },
   "openInBackgroundLabel": {
-    "message": "在后台标签页打开拖拽内容"
+    "message": "在后台标签页打开"
+  },
+  "openInBackgroundHint": {
+    "message": "停留在当前页面，安静在后台加载新标签页"
   },
   "newTabPositionLabel": {
-    "message": "拖拽新标签页位置"
+    "message": "新标签页位置"
   },
   "newTabPositionEnd": {
-    "message": "所有标签页之后"
+    "message": "所有标签之后"
   },
   "newTabPositionAfterCurrent": {
-    "message": "当前标签页之后"
+    "message": "当前标签之后"
   },
   "minDistanceLabel": {
-    "message": "最小拖拽距离（像素）"
+    "message": "最小拖拽距离"
+  },
+  "minDistanceHint": {
+    "message": "避免轻触误触发（4–64 像素）"
   },
   "privacyHint": {
-    "message": "链接、图片和标签页功能完全本地运行；文字搜索仅在你授权后交给 Firefox 的默认搜索引擎。"
+    "message": "链接、图片和标签页恢复均在本地运行；文字搜索仅在你授权后交给 Firefox 默认搜索引擎。"
   },
   "savedMessage": {
     "message": "已保存"
@@ -74,12 +92,12 @@
     "message": "图片包含在链接中时"
   },
   "linkedImageActionImage": {
-    "message": "图片优先（默认）"
+    "message": "图片优先"
   },
   "linkedImageActionLink": {
     "message": "链接优先"
   },
   "linkedImageActionBoth": {
-    "message": "图片与链接都打开"
+    "message": "两者都开"
   }
 }

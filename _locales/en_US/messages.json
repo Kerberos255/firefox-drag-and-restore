@@ -29,7 +29,10 @@
     "message": "Untitled tab"
   },
   "optionsTitle": {
-    "message": "Drag & Restore settings"
+    "message": "Drag & Restore"
+  },
+  "optionsSubtitle": {
+    "message": "Super drag & recently closed tab restore"
   },
   "featureGroupHeading": {
     "message": "Features"
@@ -40,26 +43,41 @@
   "dragEnabledLabel": {
     "message": "Enable super drag"
   },
+  "dragEnabledHint": {
+    "message": "Drag links, images, or text and drop to open in a new tab"
+  },
   "dragTextSearchLabel": {
-    "message": "Search dragged text with the default search engine (asks permission when first enabled)"
+    "message": "Search dragged text"
+  },
+  "dragTextSearchHint": {
+    "message": "Asks Firefox search-term permission when first enabled"
   },
   "dragImageLabel": {
     "message": "Open dragged images"
   },
+  "dragImageHint": {
+    "message": "When off, dragging a linked image falls back to its link"
+  },
   "openInBackgroundLabel": {
-    "message": "Open dragged content in background tabs"
+    "message": "Open in background tabs"
+  },
+  "openInBackgroundHint": {
+    "message": "Stay on the current page while new tabs load behind it"
   },
   "newTabPositionLabel": {
-    "message": "Position for dragged-content tabs"
+    "message": "New tab position"
   },
   "newTabPositionEnd": {
-    "message": "After all tabs"
+    "message": "At the end"
   },
   "newTabPositionAfterCurrent": {
-    "message": "After the current tab"
+    "message": "After current"
   },
   "minDistanceLabel": {
-    "message": "Minimum drag distance (pixels)"
+    "message": "Minimum drag distance"
+  },
+  "minDistanceHint": {
+    "message": "Avoid accidental drags (4–64 px)"
   },
   "privacyHint": {
     "message": "Links, images, and tab restore stay local. Text search is sent to Firefox's default search engine only after you grant permission."
@@ -68,18 +86,18 @@
     "message": "Saved"
   },
   "searchPermissionDenied": {
-    "message": "Text-search permission not granted"
+    "message": "Search permission not granted"
   },
   "linkedImageActionLabel": {
-    "message": "When an image is also a link"
+    "message": "When an image is a link"
   },
   "linkedImageActionImage": {
-    "message": "Image first (default)"
+    "message": "Image"
   },
   "linkedImageActionLink": {
-    "message": "Link first"
+    "message": "Link"
   },
   "linkedImageActionBoth": {
-    "message": "Open both image and link"
+    "message": "Both"
   }
 }

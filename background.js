@@ -93,6 +93,7 @@ async function openDragTarget(message, sender) {
     for (const [offset, url] of chosen.entries()) {
       await browser.tabs.create({
         ...base,
+        active: base.active && offset === 0,
         ...(Number.isInteger(base.index) ? { index: base.index + offset } : {}),
         url
       });
@@ -147,7 +148,7 @@ async function restoreAll(windowId) {
 
 async function rebuildActionMenu() {
   const windowId = await getFocusedWindowId();
-  const sessions = await getClosedTabs(windowId, 8);
+  const sessions = await getClosedTabs(windowId);
 
   await browser.menus.removeAll();
 
@@ -241,7 +242,12 @@ async function scheduleMenuRebuild() {
 }
 
 browser.sessions.onChanged.addListener(() => { scheduleMenuRebuild(); });
-browser.windows.onFocusChanged.addListener(() => { scheduleMenuRebuild(); });
+browser.windows.onFocusChanged.addListener((windowId) => {
+  if (windowId === -1 || (browser.windows.WINDOW_ID_NONE != null && windowId === browser.windows.WINDOW_ID_NONE)) {
+    return;
+  }
+  scheduleMenuRebuild();
+});
 browser.runtime.onInstalled.addListener(() => { scheduleMenuRebuild(); });
 browser.runtime.onStartup.addListener(() => { scheduleMenuRebuild(); });
 

@@ -7,60 +7,133 @@
   <link rel="stylesheet" href="options.css">
 </head>
 <body>
-  <main>
-    <h1 data-i18n="optionsTitle">Drag & Restore</h1>
+  <main class="shell">
+    <header class="page-header">
+      <div class="brand">
+        <img class="brand-icon" src="../icons/icon.svg" alt="" width="40" height="40">
+        <div class="brand-copy">
+          <h1 data-i18n="optionsTitle">Drag & Restore</h1>
+          <p data-i18n="optionsSubtitle">超级拖拽与已关闭标签页恢复</p>
+        </div>
+      </div>
+      <span id="saved" class="status-pill" role="status" aria-live="polite"></span>
+    </header>
 
     <section class="settings-group" aria-labelledby="featureHeading">
-      <h2 id="featureHeading" data-i18n="featureGroupHeading">功能开关</h2>
-      <div class="settings-rows">
-        <label class="toggle">
+      <div class="group-head">
+        <h2 id="featureHeading" data-i18n="featureGroupHeading">功能开关</h2>
+      </div>
+
+      <label class="setting-row master-row" for="dragEnabled">
+        <span class="setting-copy">
+          <strong data-i18n="dragEnabledLabel">启用超级拖拽</strong>
+          <small data-i18n="dragEnabledHint">在网页中拖动链接、图片或文字并释放，即可在新标签页打开</small>
+        </span>
+        <span class="switch">
           <input id="dragEnabled" type="checkbox">
-          <span data-i18n="dragEnabledLabel">启用超级拖拽</span>
+          <i aria-hidden="true"></i>
+        </span>
+      </label>
+
+      <div class="dependent-rows" data-drag-dependent>
+        <label class="setting-row" for="dragImage">
+          <span class="setting-copy">
+            <strong data-i18n="dragImageLabel">拖拽图片时打开原图</strong>
+            <small data-i18n="dragImageHint">关闭后，拖拽带链接的图片会自动打开外层链接</small>
+          </span>
+          <span class="switch">
+            <input id="dragImage" type="checkbox">
+            <i aria-hidden="true"></i>
+          </span>
         </label>
-        <label class="toggle">
-          <input id="dragTextSearch" type="checkbox">
-          <span data-i18n="dragTextSearchLabel">拖拽文字时使用默认搜索引擎搜索</span>
+
+        <label class="setting-row" for="openInBackground">
+          <span class="setting-copy">
+            <strong data-i18n="openInBackgroundLabel">在后台标签页打开</strong>
+            <small data-i18n="openInBackgroundHint">停留在当前页面，安静在后台加载新标签页</small>
+          </span>
+          <span class="switch">
+            <input id="openInBackground" type="checkbox">
+            <i aria-hidden="true"></i>
+          </span>
         </label>
-        <label class="toggle">
-          <input id="dragImage" type="checkbox">
-          <span data-i18n="dragImageLabel">拖拽图片时打开图片</span>
-        </label>
-        <label class="toggle">
-          <input id="openInBackground" type="checkbox">
-          <span data-i18n="openInBackgroundLabel">在后台标签页打开拖拽内容</span>
+
+        <label class="setting-row" for="dragTextSearch">
+          <span class="setting-copy">
+            <strong data-i18n="dragTextSearchLabel">拖拽文字使用默认搜索引擎</strong>
+            <small data-i18n="dragTextSearchHint">首次开启会请求 Firefox 搜索词授权</small>
+          </span>
+          <span class="switch">
+            <input id="dragTextSearch" type="checkbox">
+            <i aria-hidden="true"></i>
+          </span>
         </label>
       </div>
     </section>
 
-    <section class="settings-group" aria-labelledby="behaviorHeading">
-      <h2 id="behaviorHeading" data-i18n="behaviorGroupHeading">拖拽行为</h2>
-      <div class="settings-rows">
-        <label class="setting-choice">
-          <span data-i18n="linkedImageActionLabel">图片包含在链接中时</span>
-          <select id="linkedImageAction">
-            <option value="image" data-i18n="linkedImageActionImage">图片优先（默认）</option>
-            <option value="link" data-i18n="linkedImageActionLink">链接优先</option>
-            <option value="both" data-i18n="linkedImageActionBoth">图片与链接都打开</option>
-          </select>
-        </label>
+    <section class="settings-group" aria-labelledby="behaviorHeading" data-drag-dependent>
+      <div class="group-head">
+        <h2 id="behaviorHeading" data-i18n="behaviorGroupHeading">拖拽行为</h2>
+      </div>
 
-        <label class="setting-choice">
-          <span data-i18n="newTabPositionLabel">拖拽新标签页位置</span>
-          <select id="newTabPosition">
-            <option value="end" data-i18n="newTabPositionEnd">所有标签页之后</option>
-            <option value="after-current" data-i18n="newTabPositionAfterCurrent">当前标签页之后</option>
-          </select>
-        </label>
+      <div class="setting-row choice-row">
+        <span class="setting-copy">
+          <strong id="linkedImageActionHeading" data-i18n="linkedImageActionLabel">图片包含在链接中时</strong>
+        </span>
+        <div id="linkedImageAction" class="segmented" role="radiogroup" aria-labelledby="linkedImageActionHeading">
+          <label class="seg-option">
+            <input type="radio" name="linkedImageAction" value="image">
+            <span data-i18n="linkedImageActionImage">图片优先</span>
+          </label>
+          <label class="seg-option">
+            <input type="radio" name="linkedImageAction" value="link">
+            <span data-i18n="linkedImageActionLink">链接优先</span>
+          </label>
+          <label class="seg-option">
+            <input type="radio" name="linkedImageAction" value="both">
+            <span data-i18n="linkedImageActionBoth">两者都开</span>
+          </label>
+        </div>
+      </div>
 
-        <label class="setting-choice">
-          <span data-i18n="minDistanceLabel">最小拖拽距离（像素）</span>
-          <input id="minDistance" type="number" min="4" max="64" step="1">
+      <div class="setting-row choice-row">
+        <span class="setting-copy">
+          <strong id="newTabPositionHeading" data-i18n="newTabPositionLabel">新标签页位置</strong>
+        </span>
+        <div id="newTabPosition" class="segmented" role="radiogroup" aria-labelledby="newTabPositionHeading">
+          <label class="seg-option">
+            <input type="radio" name="newTabPosition" value="end">
+            <span data-i18n="newTabPositionEnd">所有标签之后</span>
+          </label>
+          <label class="seg-option">
+            <input type="radio" name="newTabPosition" value="after-current">
+            <span data-i18n="newTabPositionAfterCurrent">当前标签之后</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="setting-row distance-row">
+        <label class="setting-copy" for="minDistance">
+          <strong id="minDistanceLabel" data-i18n="minDistanceLabel">最小拖拽距离</strong>
+          <small data-i18n="minDistanceHint">避免轻触误触发（4–64 像素）</small>
         </label>
+        <div class="distance-control">
+          <input id="minDistanceRange" type="range" min="4" max="64" step="1" aria-labelledby="minDistanceLabel">
+          <div class="distance-box">
+            <input id="minDistance" type="number" min="4" max="64" step="1">
+            <span>px</span>
+          </div>
+        </div>
       </div>
     </section>
 
-    <p class="hint" data-i18n="privacyHint">所有功能均在本地运行，不收集或上传数据。</p>
-    <p id="saved" class="saved" aria-live="polite"></p>
+    <footer class="privacy-note">
+      <svg class="privacy-icon" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+        <path d="M5 7V5.25a3 3 0 0 1 6 0V7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        <rect x="3.2" y="7" width="9.6" height="6.8" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/>
+      </svg>
+      <p data-i18n="privacyHint">链接、图片和标签页恢复均在本地运行；文字搜索仅在你授权后交给 Firefox 默认搜索引擎。</p>
+    </footer>
   </main>
   <script src="options.js"></script>
 </body>

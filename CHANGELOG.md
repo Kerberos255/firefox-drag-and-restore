@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3 — 2026-11-26
+
+- Redesign the settings page with warm light/dark styling, toggle switches, segmented controls for linked-image and tab-position choices, a synced distance slider, disabled-state feedback when super drag is turned off, and status pills.
+- Refresh the main extension icon (`icons/icon.svg`) with a terracotta browser-tab restore badge while preserving monochrome light/dark toolbar icons.
+- Fix the toolbar tooltip closed-tab counter being capped at 8 instead of reflecting all available recent tabs in the current window (up to Firefox's 25-entry limit).
+- Fix out-of-range minimum drag distance values not echoing the clamped value back to the input box.
+- Avoid false-positive editable detection on `contenteditable="false"` elements, support `<picture>` / `srcset` images via `currentSrc`, and skip redundant menu rebuilds when focus leaves Firefox (`WINDOW_ID_NONE`).
+- Activate only the first created tab when opening both image and link in foreground mode, and enforce POSIX paths in `tools/build.py`.
+
 ## 1.2 — 2026-10-31
 
 - Fix current-window tab restoration when another window closed a tab more recently; restore and menu lists now filter the available 25-session history before applying smaller limits.

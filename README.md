@@ -4,7 +4,7 @@ A small Firefox extension that adds two convenient browsing behaviors:
 
 - Super drag: drag a link or image and release it to open it in a new tab; optionally drag selected text to search with Firefox's configured search engine. New dragged-content tabs can be placed either after all tabs or immediately after the current tab.
 - Restore closed tabs: click the toolbar button to restore the most recently closed tab in the current window; right-click it to pick from recent tabs or restore all available recent tabs for that window (up to Firefox's 25-result API limit).
-- For images inside links, a dropdown setting lets you open the image, the enclosing link, or both. The original image-first behavior remains the default.
+- For images inside links, a setting lets you open the image, the enclosing link, or both. The original image-first behavior remains the default.
 
 ## Privacy
 
@@ -52,7 +52,7 @@ Requires Python 3 only:
 python tools/build.py
 ```
 
-Output: `dist/drag-and-restore-1.2.xpi`.
+Output: `dist/drag-and-restore-1.3.xpi`.
 
 ## Test
 

@@ -7,7 +7,6 @@ const DEFAULTS = Object.freeze({
   dragEnabled: true,
   dragTextSearch: false,
   dragImage: true,
-  openInBackground: false,
   minDistance: 8
 });
 
@@ -21,7 +20,9 @@ browser.storage.local.get(DEFAULTS).then((stored) => {
 browser.storage.onChanged.addListener((changes, areaName) => {
   if (areaName !== "local") return;
   for (const key of Object.keys(DEFAULTS)) {
-    if (changes[key]) settings[key] = changes[key].newValue;
+    if (changes[key]) {
+      settings[key] = changes[key].newValue ?? DEFAULTS[key];
+    }
   }
 });
 
@@ -33,7 +34,16 @@ function elementFromEvent(event) {
 
 function isEditableTarget(event) {
   const element = elementFromEvent(event);
-  return Boolean(element?.closest("input, textarea, [contenteditable]"));
+  if (!element) return false;
+  if (element.isContentEditable) return true;
+  return Boolean(
+    element.closest("input, textarea, [contenteditable=''], [contenteditable='true'], [contenteditable='plaintext-only']")
+  );
+}
+
+function meetsMinDistance(startX, startY, endX, endY) {
+  const minDistance = Math.min(64, Math.max(4, Number(settings.minDistance) || DEFAULTS.minDistance));
+  return Math.hypot(endX - startX, endY - startY) >= minDistance;
 }
 
 function firstUriLine(value) {
@@ -49,11 +59,12 @@ function dragPayload(event) {
   if (!element) return null;
 
   const image = element.closest("img");
+  const imageSrc = image?.currentSrc || image?.src || "";
   const link = element.closest("a[href]");
-  if (image?.src && link?.href) {
-    return { kind: "linked-image", value: image.src, linkUrl: link.href };
+  if (imageSrc && link?.href) {
+    return { kind: "linked-image", value: imageSrc, linkUrl: link.href };
   }
-  if (image?.src) return { kind: "image", value: image.src };
+  if (imageSrc) return { kind: "image", value: imageSrc };
   if (link?.href) return { kind: "link", value: link.href };
 
   const transfer = event.dataTransfer;
@@ -142,11 +153,7 @@ document.addEventListener(
     if (state.kind === "text" && !settings.dragTextSearch) return;
     if (state.kind === "image" && !settings.dragImage) return;
 
-    const dx = event.screenX - state.startX;
-    const dy = event.screenY - state.startY;
-    const minDistance = Math.max(4, Number(settings.minDistance) || 8);
-
-    if (dx * dx + dy * dy < minDistance * minDistance) return;
+    if (!meetsMinDistance(state.startX, state.startY, event.screenX, event.screenY)) return;
 
     event.preventDefault();
     event.stopPropagation();
@@ -172,9 +179,7 @@ document.addEventListener(
       const distanceFromPageTarget = Math.hypot(event.screenX - over.x, event.screenY - over.y);
       if (distanceFromPageTarget > 50) return;
     }
-    const distance = Math.hypot(over.x - state.startX, over.y - state.startY);
-    const minDistance = Math.max(4, Number(settings.minDistance) || 8);
-    if (distance < minDistance) return;
+    if (!meetsMinDistance(state.startX, state.startY, over.x, over.y)) return;
 
     openDraggedContent(state);
   },

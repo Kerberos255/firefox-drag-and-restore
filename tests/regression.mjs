@@ -29,7 +29,7 @@ const browser = {
     restore: async (id) => { state.restores.push(id); },
     onChanged: on("sessions")
   },
-  windows: { getLastFocused: async () => ({ id: state.windowId }), onFocusChanged: on("focus") },
+  windows: { WINDOW_ID_NONE: -1, getLastFocused: async () => ({ id: state.windowId }), onFocusChanged: on("focus") },
   menus: {
     removeAll: async () => {
       state.refreshCount++;
@@ -72,13 +72,26 @@ assert.ok(state.titles.at(-1).includes("3"), "menu title should count selected w
 state.windowId = 2;
 const firstRefresh = ctx.scheduleMenuRebuild();
 listeners.sessions();
-listeners.focus();
+listeners.focus(2);
 listeners.sessions();
 await firstRefresh;
 await delay(55);
 assert.equal(state.maxConcurrentRefreshes, 1, "never rebuild menus concurrently");
 assert.equal(state.menus.filter((x) => x.id?.startsWith("restore-session::")).length, 2);
 assert.ok(state.titles.at(-1).includes("2"), "last menu should reflect focused window");
+
+// Unfocused browser (WINDOW_ID_NONE = -1) must not trigger redundant menu rebuilds.
+const refreshesBeforeBlur = state.refreshCount;
+listeners.focus(-1);
+await delay(25);
+assert.equal(state.refreshCount, refreshesBeforeBlur, "WINDOW_ID_NONE must not trigger menu rebuild");
+
+// More than 8 closed tabs in current window: submenu capped at 8, tooltip shows full count.
+state.windowId = 1;
+state.history = Array.from({ length: 12 }, (_, idx) => entry(1, "W" + (idx + 1)));
+await ctx.scheduleMenuRebuild();
+assert.equal(state.menus.filter((x) => x.id?.startsWith("restore-session::")).length, 8, "submenu must list at most 8 items");
+assert.ok(state.titles.at(-1).includes("12"), "tooltip count must reflect all closed tabs in window up to 25");
 
 const sender = { tab: { windowId: 1, index: 2 } };
 const image = "https://example.com/picture.png";
@@ -92,6 +105,7 @@ async function open(preference, extraSettings = {}) {
 assert.deepEqual(await open("image"), [{url:image,index:4,windowId:1}]);
 assert.deepEqual(await open("link"), [{url:link,index:4,windowId:1}]);
 assert.deepEqual(await open("both"), [{url:image,index:4,windowId:1},{url:link,index:5,windowId:1}]);
+assert.deepEqual(state.tabs.map((t) => t.active), [true, false], "foreground both-open should activate only primary tab");
 assert.deepEqual(await open("image", {dragImage:false}), [{url:link,index:4,windowId:1}]);
 assert.deepEqual(await open("both", {newTabPosition:"after-current"}), [{url:image,index:3,windowId:1},{url:link,index:4,windowId:1}]);
 state.tabs=[];
