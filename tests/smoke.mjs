@@ -10,7 +10,7 @@ function assert(value, message) {
 }
 
 assert(manifest.manifest_version === 3, "manifest_version must be 3");
-assert(manifest.version === "1.3", "manifest version must be 1.3");
+assert(manifest.version === "1.3.1", "manifest version must be 1.3.1");
 assert(Number.parseFloat(manifest.browser_specific_settings.gecko.strict_min_version) >= 140,
   "strict_min_version must support data_collection_permissions");
 const dataPermissions = manifest.browser_specific_settings.gecko.data_collection_permissions;
@@ -81,6 +81,8 @@ assert(options.includes('getRadioValue("newTabPosition"') && options.includes('s
 for (const locale of ["zh_CN", "en_US"]) {
   const messages = JSON.parse(fs.readFileSync(path.join(root, `_locales/${locale}/messages.json`), "utf8"));
   for (const key of [
+    "recentTabsMenuWithCount",
+    "restoreAllMenuWithCount",
     "optionsSubtitle",
     "dragEnabledHint",
     "dragTextSearchHint",

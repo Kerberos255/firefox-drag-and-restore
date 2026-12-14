@@ -17,13 +17,29 @@
     }
   },
   "restoreLatestMenu": {
-    "message": "Restore most recently closed tab"
+    "message": "Res&tore most recently closed tab"
   },
   "recentTabsMenu": {
-    "message": "Recently closed tabs"
+    "message": "Recently c&losed tabs"
+  },
+  "recentTabsMenuWithCount": {
+    "message": "Recently c&losed tabs ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "restoreAllMenu": {
-    "message": "Restore all"
+    "message": "Restore &all"
+  },
+  "restoreAllMenuWithCount": {
+    "message": "Restore &all ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "untitledTab": {
     "message": "Untitled tab"
@@ -35,10 +51,10 @@
     "message": "Super drag & recently closed tab restore"
   },
   "featureGroupHeading": {
-    "message": "Features"
+    "message": "Drag targets"
   },
   "behaviorGroupHeading": {
-    "message": "Drag behavior"
+    "message": "Tabs & trigger"
   },
   "dragEnabledLabel": {
     "message": "Enable super drag"
@@ -50,19 +66,19 @@
     "message": "Search dragged text"
   },
   "dragTextSearchHint": {
-    "message": "Asks Firefox search-term permission when first enabled"
+    "message": "Uses Firefox's default search engine; asks for search-term permission on first enable"
   },
   "dragImageLabel": {
     "message": "Open dragged images"
   },
   "dragImageHint": {
-    "message": "When off, dragging a linked image falls back to its link"
+    "message": "When off, standalone images are ignored and linked images open their link"
   },
   "openInBackgroundLabel": {
     "message": "Open in background tabs"
   },
   "openInBackgroundHint": {
-    "message": "Stay on the current page while new tabs load behind it"
+    "message": "Stay on the current page while new tabs load in the background"
   },
   "newTabPositionLabel": {
     "message": "New tab position"
@@ -77,7 +93,7 @@
     "message": "Minimum drag distance"
   },
   "minDistanceHint": {
-    "message": "Avoid accidental drags (4–64 px)"
+    "message": "Avoid accidental triggers on tiny drags (4–64 px)"
   },
   "privacyHint": {
     "message": "Links, images, and tab restore stay local. Text search is sent to Firefox's default search engine only after you grant permission."

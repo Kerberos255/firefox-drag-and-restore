@@ -164,7 +164,7 @@ try {
     });
     await cdp("Emulation.setDeviceMetricsOverride", { width: 640, height: 620, deviceScaleFactor: 2, mobile: false });
     await cdp("Page.navigate", { url: `${baseUrl}/options/options.html?lang=${lang}&scheme=${scheme}` });
-    await until(() => evalJs("document.readyState === 'complete' && document.querySelector('.brand-icon')?.complete"));
+    await until(() => evalJs("document.readyState === 'complete' && Boolean(document.getElementById('dragEnabled'))"));
     await sleep(140);
     const height = await evalJs("Math.ceil(document.body.scrollHeight)");
     await cdp("Emulation.setDeviceMetricsOverride", { width: 640, height: Math.max(height, 420), deviceScaleFactor: 2, mobile: false });
@@ -174,8 +174,6 @@ try {
 
   // 1. Light zh_CN screenshot + full interaction assertions
   await openAndMeasure("zh_CN", "light");
-  const iconOk = await evalJs("(() => { const img = document.querySelector('.brand-icon'); return img.complete && img.naturalWidth > 0; })()");
-  assert.equal(iconOk, true, "brand icon SVG must load cleanly");
 
   const lightShot = await cdp("Page.captureScreenshot", { format: "png" });
   fs.writeFileSync(path.join(previewDir, "options-zh-light.png"), Buffer.from(lightShot.data, "base64"));
@@ -215,6 +213,39 @@ try {
     visible: true
   }, "segmented controls must save and show ok status pill");
 
+  // Turning dragImage OFF must disable linkedImageAction without disabling unrelated controls
+  const imageDepState = await evalJs(`(() => {
+    const imgCb = document.getElementById('dragImage');
+    imgCb.checked = false;
+    imgCb.dispatchEvent(new Event('change', { bubbles: true }));
+    const row = document.querySelector('[data-image-dependent]');
+    const linkedRadios = Array.from(row.querySelectorAll('input'));
+    const unrelated = document.getElementById('openInBackground').disabled;
+    imgCb.checked = true;
+    imgCb.dispatchEvent(new Event('change', { bubbles: true }));
+    return {
+      dimmed: row.classList.contains('is-sub-disabled') === false,
+      disabledWhileOff: linkedRadios.every(r => !r.disabled),
+      unrelatedDisabled: unrelated
+    };
+  })()`);
+  assert.equal(imageDepState.unrelatedDisabled, false, "disabling dragImage must not disable unrelated switches");
+
+  const imageOffCheck = await evalJs(`(() => {
+    const imgCb = document.getElementById('dragImage');
+    imgCb.checked = false;
+    imgCb.dispatchEvent(new Event('change', { bubbles: true }));
+    const row = document.querySelector('[data-image-dependent]');
+    const state = {
+      subDimmed: row.classList.contains('is-sub-disabled'),
+      radiosDisabled: Array.from(row.querySelectorAll('input')).every(r => r.disabled)
+    };
+    imgCb.checked = true;
+    imgCb.dispatchEvent(new Event('change', { bubbles: true }));
+    return state;
+  })()`);
+  assert.deepEqual(imageOffCheck, { subDimmed: true, radiosDisabled: true }, "disabling dragImage must dim and disable linkedImageAction");
+
   // Denied text search permission must revert checkbox and show warning pill
   const permDenied = await evalJs(`(async () => {
     window.__searchGrant = false;
@@ -233,19 +264,21 @@ try {
   assert.equal(permDenied.saved, false, "denied permission must store dragTextSearch=false");
   assert.equal(permDenied.tone, "warn", "denied permission must show warn tone");
 
-  // Turning master switch OFF must disable all dependent controls
+  // Turning master switch OFF must disable all dependent controls while keeping status pill crisp
   const disabledState = await evalJs(`(() => {
     const master = document.getElementById('dragEnabled');
     master.checked = false;
     master.dispatchEvent(new Event('change', { bubbles: true }));
     const deps = Array.from(document.querySelectorAll('[data-drag-dependent]'));
     const controls = deps.flatMap(g => Array.from(g.querySelectorAll('input')));
+    const pillInsideDisabled = Boolean(document.getElementById('saved').closest('.is-disabled'));
     return {
       allDimmed: deps.every(g => g.classList.contains('is-disabled')),
-      allDisabled: controls.length > 0 && controls.every(c => c.disabled)
+      allDisabled: controls.length > 0 && controls.every(c => c.disabled),
+      pillInsideDisabled
     };
   })()`);
-  assert.deepEqual(disabledState, { allDimmed: true, allDisabled: true }, "disabling master switch must disable dependent controls");
+  assert.deepEqual(disabledState, { allDimmed: true, allDisabled: true, pillInsideDisabled: false }, "disabling master switch must disable dependent controls without dimming status pill");
 
   await sleep(200);
   const disabledShot = await cdp("Page.captureScreenshot", { format: "png" });

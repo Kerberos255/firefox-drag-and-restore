@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.1 — 2026-12-14
+
+- Refine the inline `about:addons` settings UI to blend seamlessly with Firefox light and dark cards: remove the duplicate top brand header, replace nested warm-brown containers with clean neutral surfaces, refine toggle/segmented/slider controls, and use a borderless privacy footnote.
+- Reorganize settings into **Drag targets** and **Tabs & trigger**, automatically disabling the linked-image choice when image dragging is turned off, and tighten option labels and descriptions in Chinese and English.
+- Add explicit non-conflicting letter access keys (`U`, `L`, `A` on Windows/Linux Chinese UI; inline `&` keys in English) and real closed-tab counts to toolbar right-click menu items, preventing Firefox 159+ from auto-assigning ambiguous numeric access keys `(1)/(2)/(3)` to CJK menu labels while keeping macOS labels clean.
+- Escape literal `&` characters in recently closed tab titles shown in the submenu so ampersands display properly.
+
 ## 1.3 — 2026-11-26
 
 - Redesign the settings page with warm light/dark styling, toggle switches, segmented controls for linked-image and tab-position choices, a synced distance slider, disabled-state feedback when super drag is turned off, and status pills.

@@ -54,11 +54,20 @@ function syncDistanceControls(rawValue) {
 }
 
 function syncDependentControls() {
-  const enabled = document.getElementById("dragEnabled").checked;
+  const dragEnabled = document.getElementById("dragEnabled").checked;
+  const dragImage = document.getElementById("dragImage").checked;
+
   for (const group of document.querySelectorAll("[data-drag-dependent]")) {
-    group.classList.toggle("is-disabled", !enabled);
+    group.classList.toggle("is-disabled", !dragEnabled);
     for (const control of group.querySelectorAll("input, select, button")) {
-      control.disabled = !enabled;
+      control.disabled = !dragEnabled;
+    }
+  }
+
+  for (const row of document.querySelectorAll("[data-image-dependent]")) {
+    row.classList.toggle("is-sub-disabled", dragEnabled && !dragImage);
+    for (const control of row.querySelectorAll("input, select, button")) {
+      control.disabled = !dragEnabled || !dragImage;
     }
   }
 }
@@ -162,12 +171,15 @@ document.addEventListener("DOMContentLoaded", async () => {
     saveOrdinarySettings().catch(console.error);
   });
 
-  for (const id of ["dragImage", "openInBackground"]) {
-    document.getElementById(id).addEventListener(
-      "change",
-      () => saveOrdinarySettings().catch(console.error)
-    );
-  }
+  document.getElementById("dragImage").addEventListener("change", () => {
+    syncDependentControls();
+    saveOrdinarySettings().catch(console.error);
+  });
+
+  document.getElementById("openInBackground").addEventListener(
+    "change",
+    () => saveOrdinarySettings().catch(console.error)
+  );
 
   for (const input of document.querySelectorAll('input[name="linkedImageAction"], input[name="newTabPosition"]')) {
     input.addEventListener("change", () => saveOrdinarySettings().catch(console.error));

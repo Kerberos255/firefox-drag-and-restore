@@ -86,12 +86,37 @@ listeners.focus(-1);
 await delay(25);
 assert.equal(state.refreshCount, refreshesBeforeBlur, "WINDOW_ID_NONE must not trigger menu rebuild");
 
-// More than 8 closed tabs in current window: submenu capped at 8, tooltip shows full count.
+// More than 8 closed tabs in current window: submenu capped at 8, tooltip & menus show full count.
 state.windowId = 1;
 state.history = Array.from({ length: 12 }, (_, idx) => entry(1, "W" + (idx + 1)));
+state.history[0].tab.title = "Drag & Restore Q&A";
 await ctx.scheduleMenuRebuild();
 assert.equal(state.menus.filter((x) => x.id?.startsWith("restore-session::")).length, 8, "submenu must list at most 8 items");
 assert.ok(state.titles.at(-1).includes("12"), "tooltip count must reflect all closed tabs in window up to 25");
+
+const latestItem = state.menus.find((x) => x.id === "restore-latest");
+const recentItem = state.menus.find((x) => x.id === "recent-tabs");
+const restoreAllItem = state.menus.find((x) => x.id === "restore-all");
+const firstSubItem = state.menus.find((x) => x.id === "restore-session::W1");
+assert.equal(latestItem.title, "restoreLatestMenu(&U)", "non-mac CJK menu must append explicit letter accesskey U");
+assert.equal(recentItem.title, "recentTabsMenuWithCount (12)(&L)", "recent-tabs menu must show real count and letter accesskey L");
+assert.equal(restoreAllItem.title, "restoreAllMenuWithCount (12)(&A)", "restore-all menu must show real count and letter accesskey A");
+assert.equal(firstSubItem.title, "Drag && Restore Q&&A", "submenu tab titles must escape literal ampersands");
+
+// Helper formatting checks across platforms and locales
+assert.equal(ctx.formatMenuTitle("恢复最近关闭的标签页", "U", false), "恢复最近关闭的标签页(&U)");
+assert.equal(ctx.formatMenuTitle("恢复最近关闭的标签页", "U", true), "恢复最近关闭的标签页");
+assert.equal(ctx.formatMenuTitle("最近关闭的标签页 · 5 项", "L", false), "最近关闭的标签页 · 5 项(&L)");
+assert.equal(ctx.formatMenuTitle("最近关闭的标签页 · 5 项", "L", true), "最近关闭的标签页 · 5 项");
+assert.equal(ctx.formatMenuTitle("Res&tore most recently closed tab", "U", false), "Res&tore most recently closed tab");
+assert.equal(ctx.formatMenuTitle("Recently c&losed tabs (5)", "L", true), "Recently c&losed tabs (5)");
+
+// Empty window state: no count in restore-all, disabled state preserved.
+state.history = [];
+await ctx.scheduleMenuRebuild();
+assert.equal(state.menus.find((x) => x.id === "recent-tabs"), undefined, "recent-tabs must be omitted when empty");
+assert.equal(state.menus.find((x) => x.id === "restore-all").title, "restoreAllMenu(&A)", "empty restore-all omits count");
+assert.equal(state.menus.find((x) => x.id === "restore-all").enabled, false, "empty restore-all must be disabled");
 
 const sender = { tab: { windowId: 1, index: 2 } };
 const image = "https://example.com/picture.png";

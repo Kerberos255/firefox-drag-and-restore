@@ -22,8 +22,24 @@
   "recentTabsMenu": {
     "message": "最近关闭的标签页"
   },
+  "recentTabsMenuWithCount": {
+    "message": "最近关闭的标签页 · $COUNT$ 项",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
   "restoreAllMenu": {
     "message": "恢复全部"
+  },
+  "restoreAllMenuWithCount": {
+    "message": "恢复全部 · $COUNT$ 项",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "untitledTab": {
     "message": "未命名标签页"
@@ -35,10 +51,10 @@
     "message": "超级拖拽与已关闭标签页恢复"
   },
   "featureGroupHeading": {
-    "message": "功能开关"
+    "message": "拖拽内容"
   },
   "behaviorGroupHeading": {
-    "message": "拖拽行为"
+    "message": "标签页与触发"
   },
   "dragEnabledLabel": {
     "message": "启用超级拖拽"
@@ -47,22 +63,22 @@
     "message": "在网页中拖动链接、图片或文字并释放，即可在新标签页打开"
   },
   "dragTextSearchLabel": {
-    "message": "拖拽文字使用默认搜索引擎"
+    "message": "拖拽选中文字搜索"
   },
   "dragTextSearchHint": {
-    "message": "首次开启会请求 Firefox 搜索词授权"
+    "message": "使用 Firefox 默认搜索引擎，首次开启需授予搜索词权限"
   },
   "dragImageLabel": {
-    "message": "拖拽图片时打开原图"
+    "message": "允许拖拽打开图片"
   },
   "dragImageHint": {
-    "message": "关闭后，拖拽带链接的图片会自动打开外层链接"
+    "message": "关闭后不响应纯图片拖拽，带链接的图片会直接打开外层链接"
   },
   "openInBackgroundLabel": {
     "message": "在后台标签页打开"
   },
   "openInBackgroundHint": {
-    "message": "停留在当前页面，安静在后台加载新标签页"
+    "message": "停留在当前页，新标签页在后台加载"
   },
   "newTabPositionLabel": {
     "message": "新标签页位置"
@@ -77,7 +93,7 @@
     "message": "最小拖拽距离"
   },
   "minDistanceHint": {
-    "message": "避免轻触误触发（4–64 像素）"
+    "message": "避免轻微拖动时误触发（4–64 像素）"
   },
   "privacyHint": {
     "message": "链接、图片和标签页恢复均在本地运行；文字搜索仅在你授权后交给 Firefox 默认搜索引擎。"

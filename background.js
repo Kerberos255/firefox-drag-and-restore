@@ -146,33 +146,62 @@ async function restoreAll(windowId) {
   }
 }
 
+let isMacPlatformPromise = null;
+
+function isMacPlatform() {
+  if (!isMacPlatformPromise) {
+    isMacPlatformPromise = browser.runtime?.getPlatformInfo
+      ? browser.runtime.getPlatformInfo().then((info) => info?.os === "mac").catch(() => false)
+      : Promise.resolve(false);
+  }
+  return isMacPlatformPromise;
+}
+
+function hasExplicitAccessKey(title) {
+  return /(?:^|[^&])(?:&&)*&(?!&|%s\b)\S/.test(title);
+}
+
+function formatMenuTitle(title, accessKey, isMac) {
+  if (!title || !accessKey || isMac || hasExplicitAccessKey(title)) {
+    return title;
+  }
+  return `${title}(&${accessKey})`;
+}
+
 async function rebuildActionMenu() {
-  const windowId = await getFocusedWindowId();
+  const [windowId, isMac] = await Promise.all([
+    getFocusedWindowId(),
+    isMacPlatform()
+  ]);
   const sessions = await getClosedTabs(windowId);
+  const count = String(sessions.length);
 
   await browser.menus.removeAll();
 
   browser.menus.create({
     id: MENU_RESTORE_LATEST,
     contexts: ["action"],
-    title: browser.i18n.getMessage("restoreLatestMenu"),
+    title: formatMenuTitle(browser.i18n.getMessage("restoreLatestMenu"), "U", isMac),
     enabled: sessions.length > 0
   });
 
   if (sessions.length > 0) {
+    const recentTitle = browser.i18n.getMessage("recentTabsMenuWithCount", count)
+      || browser.i18n.getMessage("recentTabsMenu");
     browser.menus.create({
       id: "recent-tabs",
       contexts: ["action"],
-      title: browser.i18n.getMessage("recentTabsMenu")
+      title: formatMenuTitle(recentTitle, "L", isMac)
     });
 
     for (const session of sessions.slice(0, 8)) {
-      const title = session.tab.title || session.tab.url || browser.i18n.getMessage("untitledTab");
+      const rawTitle = session.tab.title || session.tab.url || browser.i18n.getMessage("untitledTab");
+      const clipped = rawTitle.length > 70 ? `${rawTitle.slice(0, 67)}…` : rawTitle;
       browser.menus.create({
         id: MENU_PREFIX + session.tab.sessionId,
         parentId: "recent-tabs",
         contexts: ["action"],
-        title: title.length > 70 ? `${title.slice(0, 67)}…` : title
+        title: clipped.replace(/&/g, "&&")
       });
     }
   }
@@ -183,16 +212,20 @@ async function rebuildActionMenu() {
     type: "separator"
   });
 
+  const restoreAllTitle = sessions.length > 0
+    ? (browser.i18n.getMessage("restoreAllMenuWithCount", count) || browser.i18n.getMessage("restoreAllMenu"))
+    : browser.i18n.getMessage("restoreAllMenu");
+
   browser.menus.create({
     id: MENU_RESTORE_ALL,
     contexts: ["action"],
-    title: browser.i18n.getMessage("restoreAllMenu"),
+    title: formatMenuTitle(restoreAllTitle, "A", isMac),
     enabled: sessions.length > 0
   });
 
   await browser.action.setTitle({
     title: sessions.length
-      ? browser.i18n.getMessage("actionTitleWithCount", String(sessions.length))
+      ? browser.i18n.getMessage("actionTitleWithCount", count)
       : browser.i18n.getMessage("actionTitle")
   });
 }
