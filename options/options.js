@@ -22,13 +22,24 @@ function clampMinDistance(value) {
   return Math.min(MAX_DISTANCE, Math.max(MIN_DISTANCE, numeric));
 }
 
+function getMessage(key, fallback = "") {
+  return browser.i18n.getMessage(key) || fallback;
+}
+
 function localize() {
   for (const node of document.querySelectorAll("[data-i18n]")) {
-    const value = browser.i18n.getMessage(node.dataset.i18n);
+    const value = getMessage(node.dataset.i18n);
     if (value) node.textContent = value;
   }
   const uiLang = browser.i18n.getUILanguage?.();
   if (uiLang) document.documentElement.lang = uiLang;
+
+  const version = browser.runtime?.getManifest?.()?.version;
+  const badge = document.getElementById("versionBadge");
+  if (version && badge) {
+    badge.textContent = `v${version}`;
+    badge.hidden = false;
+  }
 }
 
 function getRadioValue(name, fallback) {
@@ -50,6 +61,11 @@ function syncDistanceControls(rawValue) {
   rangeInput.value = String(value);
   const pct = ((value - MIN_DISTANCE) / (MAX_DISTANCE - MIN_DISTANCE)) * 100;
   rangeInput.style.setProperty("--range-pct", `${pct.toFixed(1)}%`);
+
+  const rulerFill = document.getElementById("previewRulerFill");
+  const distanceValue = document.getElementById("previewDistanceValue");
+  if (rulerFill) rulerFill.style.width = `${value}px`;
+  if (distanceValue) distanceValue.textContent = `${value} px`;
   return value;
 }
 
@@ -70,6 +86,37 @@ function syncDependentControls() {
       control.disabled = !dragEnabled || !dragImage;
     }
   }
+}
+
+function syncPreview() {
+  const browserEl = document.getElementById("previewBrowser");
+  const modePill = document.getElementById("previewModePill");
+  const summaryEl = document.getElementById("previewSummary");
+  if (!browserEl || !modePill || !summaryEl) return;
+
+  const dragEnabled = document.getElementById("dragEnabled").checked;
+  const openInBackground = document.getElementById("openInBackground").checked;
+  const newTabPosition = getRadioValue("newTabPosition", DEFAULTS.newTabPosition) === "after-current"
+    ? "after-current" : "end";
+
+  browserEl.dataset.position = newTabPosition;
+  browserEl.dataset.mode = openInBackground ? "bg" : "fg";
+  browserEl.classList.toggle("is-paused", !dragEnabled);
+
+  if (!dragEnabled) {
+    modePill.dataset.state = "paused";
+    modePill.textContent = getMessage("previewModePaused", "已暂停");
+    summaryEl.textContent = getMessage("previewSummaryPaused");
+    return;
+  }
+
+  modePill.dataset.state = openInBackground ? "bg" : "fg";
+  modePill.textContent = getMessage(openInBackground ? "previewModeBackground" : "previewModeForeground");
+
+  const summaryKey = newTabPosition === "after-current"
+    ? (openInBackground ? "previewSummaryAfterBg" : "previewSummaryAfterFg")
+    : (openInBackground ? "previewSummaryEndBg" : "previewSummaryEndFg");
+  summaryEl.textContent = getMessage(summaryKey);
 }
 
 async function load() {
@@ -96,6 +143,7 @@ async function load() {
   setRadioValue("newTabPosition", tabPosition);
 
   syncDependentControls();
+  syncPreview();
 
   if (settings.dragTextSearch && !searchConsent) {
     await browser.storage.local.set({ dragTextSearch: false });
@@ -106,7 +154,7 @@ let savedTimer;
 
 function showStatus(messageKey, tone = "ok") {
   const saved = document.getElementById("saved");
-  saved.textContent = browser.i18n.getMessage(messageKey);
+  saved.textContent = getMessage(messageKey);
   saved.dataset.tone = tone;
   saved.classList.add("is-visible");
   clearTimeout(savedTimer);
@@ -121,6 +169,8 @@ async function saveOrdinarySettings() {
   const newTabPosition = getRadioValue("newTabPosition", DEFAULTS.newTabPosition) === "after-current"
     ? "after-current" : "end";
 
+  syncPreview();
+
   await browser.storage.local.set({
     dragEnabled: document.getElementById("dragEnabled").checked,
     dragImage: document.getElementById("dragImage").checked,
@@ -130,6 +180,21 @@ async function saveOrdinarySettings() {
     minDistance
   });
   showStatus("savedMessage", "ok");
+}
+
+async function resetAllDefaults() {
+  document.getElementById("dragEnabled").checked = DEFAULTS.dragEnabled;
+  document.getElementById("dragImage").checked = DEFAULTS.dragImage;
+  document.getElementById("openInBackground").checked = DEFAULTS.openInBackground;
+  document.getElementById("dragTextSearch").checked = DEFAULTS.dragTextSearch;
+  setRadioValue("linkedImageAction", DEFAULTS.linkedImageAction);
+  setRadioValue("newTabPosition", DEFAULTS.newTabPosition);
+  syncDistanceControls(DEFAULTS.minDistance);
+  syncDependentControls();
+  syncPreview();
+
+  await browser.storage.local.set({ ...DEFAULTS });
+  showStatus("resetDefaultsDone", "ok");
 }
 
 async function handleTextSearchToggle(event) {
@@ -196,5 +261,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
   numberInput.addEventListener("change", () => {
     saveOrdinarySettings().catch(console.error);
+  });
+
+  document.getElementById("resetDefaults").addEventListener("click", () => {
+    resetAllDefaults().catch(console.error);
   });
 });

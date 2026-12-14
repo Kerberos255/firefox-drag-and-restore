@@ -6,6 +6,7 @@ import path from "node:path";
 import { spawn } from "node:child_process";
 
 const root = path.resolve(import.meta.dirname, "..");
+const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"));
 const previewDir = path.join(root, "dist", "ui-preview");
 fs.mkdirSync(previewDir, { recursive: true });
 
@@ -60,10 +61,14 @@ const server = http.createServer((req, res) => {
     const inject = `<script>
       window.__messages = ${JSON.stringify(map)};
       window.__lang = ${JSON.stringify(lang.replace("_", "-"))};
+      window.__manifestVersion = ${JSON.stringify(manifest.version)};
       window.__storage = {};
       window.__searchGrant = false;
       window.__savedCalls = [];
       window.browser = {
+        runtime: {
+          getManifest: () => ({ version: window.__manifestVersion })
+        },
         i18n: {
           getMessage: (k) => window.__messages[k] || "",
           getUILanguage: () => window.__lang
@@ -158,50 +163,76 @@ try {
   await cdp("Page.enable");
   await cdp("Runtime.enable");
 
-  async function openAndMeasure(lang, scheme) {
+  async function openAndMeasure(lang, scheme, width = 1120) {
     await cdp("Emulation.setEmulatedMedia", {
       features: [{ name: "prefers-color-scheme", value: scheme }]
     });
-    await cdp("Emulation.setDeviceMetricsOverride", { width: 640, height: 620, deviceScaleFactor: 2, mobile: false });
+    await cdp("Emulation.setDeviceMetricsOverride", { width, height: 760, deviceScaleFactor: 2, mobile: false });
     await cdp("Page.navigate", { url: `${baseUrl}/options/options.html?lang=${lang}&scheme=${scheme}` });
-    await until(() => evalJs("document.readyState === 'complete' && Boolean(document.getElementById('dragEnabled'))"));
+    await until(() => evalJs("document.readyState === 'complete' && document.querySelector('.brand-icon')?.complete"));
     await sleep(140);
-    const height = await evalJs("Math.ceil(document.body.scrollHeight)");
-    await cdp("Emulation.setDeviceMetricsOverride", { width: 640, height: Math.max(height, 420), deviceScaleFactor: 2, mobile: false });
+    const height = await evalJs("Math.ceil(document.querySelector('.shell').getBoundingClientRect().height)");
+    await cdp("Emulation.setDeviceMetricsOverride", { width, height: Math.max(height, 680), deviceScaleFactor: 2, mobile: false });
     await sleep(60);
     return height;
   }
 
-  // 1. Light zh_CN screenshot + full interaction assertions
-  await openAndMeasure("zh_CN", "light");
+  // 1. Light zh_CN desktop standalone screenshot + full interaction assertions
+  await openAndMeasure("zh_CN", "light", 1120);
+  const headerInfo = await evalJs(`(() => {
+    const img = document.querySelector('.brand-icon');
+    const badge = document.getElementById('versionBadge');
+    return {
+      iconOk: img.complete && img.naturalWidth > 0,
+      version: badge.textContent,
+      visible: !badge.hidden
+    };
+  })()`);
+  assert.deepEqual(headerInfo, { iconOk: true, version: `v${manifest.version}`, visible: true }, "brand icon and version badge must render");
 
   const lightShot = await cdp("Page.captureScreenshot", { format: "png" });
   fs.writeFileSync(path.join(previewDir, "options-zh-light.png"), Buffer.from(lightShot.data, "base64"));
 
-  // Out-of-range distance clamping must echo back to both number input and slider
+  // Out-of-range distance clamping must echo back to input, slider, and live 1:1 ruler
   const clampHigh = await evalJs(`(() => {
     const n = document.getElementById('minDistance');
     n.value = '999';
     n.dispatchEvent(new Event('change', { bubbles: true }));
-    return { num: n.value, range: document.getElementById('minDistanceRange').value, saved: window.__storage.minDistance };
+    return {
+      num: n.value,
+      range: document.getElementById('minDistanceRange').value,
+      ruler: document.getElementById('previewRulerFill').style.width,
+      saved: window.__storage.minDistance
+    };
   })()`);
-  assert.deepEqual(clampHigh, { num: "64", range: "64", saved: 64 }, "distance > 64 must clamp and echo 64");
+  assert.deepEqual(clampHigh, { num: "64", range: "64", ruler: "64px", saved: 64 }, "distance > 64 must clamp and echo 64");
 
   const clampLow = await evalJs(`(() => {
     const n = document.getElementById('minDistance');
     n.value = '2';
     n.dispatchEvent(new Event('change', { bubbles: true }));
-    return { num: n.value, range: document.getElementById('minDistanceRange').value, saved: window.__storage.minDistance };
+    return {
+      num: n.value,
+      range: document.getElementById('minDistanceRange').value,
+      ruler: document.getElementById('previewRulerFill').style.width,
+      saved: window.__storage.minDistance
+    };
   })()`);
-  assert.deepEqual(clampLow, { num: "4", range: "4", saved: 4 }, "distance < 4 must clamp and echo 4");
+  assert.deepEqual(clampLow, { num: "4", range: "4", ruler: "4px", saved: 4 }, "distance < 4 must clamp and echo 4");
 
-  // Segmented controls must persist linkedImageAction and newTabPosition
+  // Segmented controls & background toggle must save and sync live mini tab-bar preview
   const segState = await evalJs(`(() => {
     document.querySelector('input[name="linkedImageAction"][value="link"]').click();
     document.querySelector('input[name="newTabPosition"][value="after-current"]').click();
+    document.getElementById('openInBackground').click();
+    const browserEl = document.getElementById('previewBrowser');
     return {
       linkedImageAction: window.__storage.linkedImageAction,
       newTabPosition: window.__storage.newTabPosition,
+      openInBackground: window.__storage.openInBackground,
+      previewPosition: browserEl.dataset.position,
+      previewMode: browserEl.dataset.mode,
+      modeState: document.getElementById('previewModePill').dataset.state,
       tone: document.getElementById('saved').dataset.tone,
       visible: document.getElementById('saved').classList.contains('is-visible')
     };
@@ -209,28 +240,15 @@ try {
   assert.deepEqual(segState, {
     linkedImageAction: "link",
     newTabPosition: "after-current",
+    openInBackground: true,
+    previewPosition: "after-current",
+    previewMode: "bg",
+    modeState: "bg",
     tone: "ok",
     visible: true
-  }, "segmented controls must save and show ok status pill");
+  }, "segmented controls and background switch must save and update live preview");
 
-  // Turning dragImage OFF must disable linkedImageAction without disabling unrelated controls
-  const imageDepState = await evalJs(`(() => {
-    const imgCb = document.getElementById('dragImage');
-    imgCb.checked = false;
-    imgCb.dispatchEvent(new Event('change', { bubbles: true }));
-    const row = document.querySelector('[data-image-dependent]');
-    const linkedRadios = Array.from(row.querySelectorAll('input'));
-    const unrelated = document.getElementById('openInBackground').disabled;
-    imgCb.checked = true;
-    imgCb.dispatchEvent(new Event('change', { bubbles: true }));
-    return {
-      dimmed: row.classList.contains('is-sub-disabled') === false,
-      disabledWhileOff: linkedRadios.every(r => !r.disabled),
-      unrelatedDisabled: unrelated
-    };
-  })()`);
-  assert.equal(imageDepState.unrelatedDisabled, false, "disabling dragImage must not disable unrelated switches");
-
+  // Turning dragImage OFF must dim and disable linkedImageAction only
   const imageOffCheck = await evalJs(`(() => {
     const imgCb = document.getElementById('dragImage');
     imgCb.checked = false;
@@ -238,13 +256,14 @@ try {
     const row = document.querySelector('[data-image-dependent]');
     const state = {
       subDimmed: row.classList.contains('is-sub-disabled'),
-      radiosDisabled: Array.from(row.querySelectorAll('input')).every(r => r.disabled)
+      radiosDisabled: Array.from(row.querySelectorAll('input')).every(r => r.disabled),
+      unrelatedDisabled: document.getElementById('openInBackground').disabled
     };
     imgCb.checked = true;
     imgCb.dispatchEvent(new Event('change', { bubbles: true }));
     return state;
   })()`);
-  assert.deepEqual(imageOffCheck, { subDimmed: true, radiosDisabled: true }, "disabling dragImage must dim and disable linkedImageAction");
+  assert.deepEqual(imageOffCheck, { subDimmed: true, radiosDisabled: true, unrelatedDisabled: false }, "disabling dragImage must disable only linkedImageAction");
 
   // Denied text search permission must revert checkbox and show warning pill
   const permDenied = await evalJs(`(async () => {
@@ -256,49 +275,90 @@ try {
     return {
       checked: cb.checked,
       saved: window.__storage.dragTextSearch,
-      tone: document.getElementById('saved').dataset.tone,
-      text: document.getElementById('saved').textContent
+      tone: document.getElementById('saved').dataset.tone
     };
   })()`);
-  assert.equal(permDenied.checked, false, "denied permission must uncheck dragTextSearch");
-  assert.equal(permDenied.saved, false, "denied permission must store dragTextSearch=false");
-  assert.equal(permDenied.tone, "warn", "denied permission must show warn tone");
+  assert.deepEqual(permDenied, { checked: false, saved: false, tone: "warn" }, "denied permission must revert and show warn pill");
 
-  // Turning master switch OFF must disable all dependent controls while keeping status pill crisp
+  // Turning master switch OFF must disable dependent controls and pause preview without dimming status pill
   const disabledState = await evalJs(`(() => {
     const master = document.getElementById('dragEnabled');
     master.checked = false;
     master.dispatchEvent(new Event('change', { bubbles: true }));
     const deps = Array.from(document.querySelectorAll('[data-drag-dependent]'));
     const controls = deps.flatMap(g => Array.from(g.querySelectorAll('input')));
-    const pillInsideDisabled = Boolean(document.getElementById('saved').closest('.is-disabled'));
     return {
       allDimmed: deps.every(g => g.classList.contains('is-disabled')),
       allDisabled: controls.length > 0 && controls.every(c => c.disabled),
-      pillInsideDisabled
+      previewPaused: document.getElementById('previewBrowser').classList.contains('is-paused'),
+      pillInsideDisabled: Boolean(document.getElementById('saved').closest('.is-disabled'))
     };
   })()`);
-  assert.deepEqual(disabledState, { allDimmed: true, allDisabled: true, pillInsideDisabled: false }, "disabling master switch must disable dependent controls without dimming status pill");
+  assert.deepEqual(disabledState, {
+    allDimmed: true,
+    allDisabled: true,
+    previewPaused: true,
+    pillInsideDisabled: false
+  }, "disabling master switch must disable dependent controls and pause preview");
 
-  await sleep(200);
+  await sleep(180);
   const disabledShot = await cdp("Page.captureScreenshot", { format: "png" });
   fs.writeFileSync(path.join(previewDir, "options-zh-disabled.png"), Buffer.from(disabledShot.data, "base64"));
 
-  // 2. Dark zh_CN screenshot
-  await openAndMeasure("zh_CN", "dark");
-  await evalJs(`(() => {
-    document.querySelector('input[name="newTabPosition"][value="after-current"]').click();
+  // Reset defaults button must restore all controls, storage, and preview
+  const resetState = await evalJs(`(async () => {
+    document.getElementById('resetDefaults').click();
+    await new Promise(r => setTimeout(r, 30));
+    return {
+      dragEnabled: document.getElementById('dragEnabled').checked,
+      openInBackground: document.getElementById('openInBackground').checked,
+      newTabPosition: document.querySelector('input[name="newTabPosition"]:checked').value,
+      minDistance: document.getElementById('minDistance').value,
+      previewPosition: document.getElementById('previewBrowser').dataset.position,
+      previewMode: document.getElementById('previewBrowser').dataset.mode,
+      previewPaused: document.getElementById('previewBrowser').classList.contains('is-paused'),
+      saved: {
+        dragEnabled: window.__storage.dragEnabled,
+        newTabPosition: window.__storage.newTabPosition,
+        minDistance: window.__storage.minDistance
+      }
+    };
   })()`);
-  await sleep(80);
+  assert.deepEqual(resetState, {
+    dragEnabled: true,
+    openInBackground: false,
+    newTabPosition: "end",
+    minDistance: "8",
+    previewPosition: "end",
+    previewMode: "fg",
+    previewPaused: false,
+    saved: { dragEnabled: true, newTabPosition: "end", minDistance: 8 }
+  }, "resetDefaults button must restore defaults cleanly");
+
+  // 2. Dark zh_CN widescreen screenshot (with after-current + background + 16px)
+  await openAndMeasure("zh_CN", "dark", 1120);
+  await evalJs(`(() => {
+    document.getElementById('openInBackground').click();
+    document.querySelector('input[name="newTabPosition"][value="after-current"]').click();
+    const n = document.getElementById('minDistance');
+    n.value = '16';
+    n.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`);
+  await sleep(100);
   const darkShot = await cdp("Page.captureScreenshot", { format: "png" });
   fs.writeFileSync(path.join(previewDir, "options-zh-dark.png"), Buffer.from(darkShot.data, "base64"));
 
-  // 3. Light en_US screenshot (check zero horizontal overflow)
-  await openAndMeasure("en_US", "light");
+  // 3. Light en_US widescreen screenshot (zero horizontal overflow)
+  await openAndMeasure("en_US", "light", 1120);
   const enOverflow = await evalJs("document.documentElement.scrollWidth > document.documentElement.clientWidth");
-  assert.equal(enOverflow, false, "English options layout must not overflow horizontally");
+  assert.equal(enOverflow, false, "English desktop layout must not overflow horizontally");
   const enShot = await cdp("Page.captureScreenshot", { format: "png" });
   fs.writeFileSync(path.join(previewDir, "options-en-light.png"), Buffer.from(enShot.data, "base64"));
+
+  // 4. Narrow responsive layout check (480px)
+  await openAndMeasure("zh_CN", "dark", 480);
+  const narrowOverflow = await evalJs("document.documentElement.scrollWidth > document.documentElement.clientWidth");
+  assert.equal(narrowOverflow, false, "Narrow responsive layout must not overflow horizontally");
 
   console.log("UI browser regression PASS (previews saved to dist/ui-preview/)");
 } finally {

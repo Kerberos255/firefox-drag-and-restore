@@ -96,7 +96,7 @@
     "message": "Avoid accidental triggers on tiny drags (4–64 px)"
   },
   "privacyHint": {
-    "message": "Links, images, and tab restore stay local. Text search is sent to Firefox's default search engine only after you grant permission."
+    "message": "Runs locally with no data collection; only text search needs permission."
   },
   "savedMessage": {
     "message": "Saved"
@@ -115,5 +115,68 @@
   },
   "linkedImageActionBoth": {
     "message": "Both"
+  },
+  "resetDefaultsButton": {
+    "message": "Reset defaults"
+  },
+  "resetDefaultsDone": {
+    "message": "Defaults restored"
+  },
+  "previewHeading": {
+    "message": "Live preview"
+  },
+  "previewModeForeground": {
+    "message": "Foreground"
+  },
+  "previewModeBackground": {
+    "message": "Background"
+  },
+  "previewModePaused": {
+    "message": "Paused"
+  },
+  "previewTabCurrent": {
+    "message": "Current"
+  },
+  "previewTabNew": {
+    "message": "New tab"
+  },
+  "previewDistanceLabel": {
+    "message": "Trigger distance"
+  },
+  "previewSummaryEndFg": {
+    "message": "Opens at the end and switches to the new tab"
+  },
+  "previewSummaryEndBg": {
+    "message": "Opens at the end while staying on the current tab"
+  },
+  "previewSummaryAfterFg": {
+    "message": "Opens next to the current tab and switches to it"
+  },
+  "previewSummaryAfterBg": {
+    "message": "Opens next to the current tab in the background"
+  },
+  "previewSummaryPaused": {
+    "message": "Super drag is paused; toolbar tab restore still works"
+  },
+  "guideHeading": {
+    "message": "Restore & tips"
+  },
+  "guideRestoreClickTitle": {
+    "message": "One-click restore"
+  },
+  "guideRestoreClickHint": {
+    "message": "Click the toolbar icon to reopen the last closed tab"
+  },
+  "guideRestoreMenuTitle": {
+    "message": "Recent list & restore all"
+  },
+  "guideRestoreMenuHint": {
+    "message": "Right-click the icon to pick a tab or restore all"
+  },
+  "guideCancelTitle": {
+    "message": "Cancel anytime"
+  },
+  "guideCancelHint": {
+    "message": "Press Esc or drag outside the window to cancel"
   }
 }

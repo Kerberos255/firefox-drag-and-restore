@@ -96,7 +96,7 @@
     "message": "避免轻微拖动时误触发（4–64 像素）"
   },
   "privacyHint": {
-    "message": "链接、图片和标签页恢复均在本地运行；文字搜索仅在你授权后交给 Firefox 默认搜索引擎。"
+    "message": "本地运行，不收集数据；仅文字搜索需授权。"
   },
   "savedMessage": {
     "message": "已保存"
@@ -115,5 +115,68 @@
   },
   "linkedImageActionBoth": {
     "message": "两者都开"
+  },
+  "resetDefaultsButton": {
+    "message": "恢复默认"
+  },
+  "resetDefaultsDone": {
+    "message": "已恢复默认"
+  },
+  "previewHeading": {
+    "message": "实时效果预览"
+  },
+  "previewModeForeground": {
+    "message": "立即切换"
+  },
+  "previewModeBackground": {
+    "message": "后台加载"
+  },
+  "previewModePaused": {
+    "message": "已暂停"
+  },
+  "previewTabCurrent": {
+    "message": "当前页"
+  },
+  "previewTabNew": {
+    "message": "新标签"
+  },
+  "previewDistanceLabel": {
+    "message": "触发距离标尺"
+  },
+  "previewSummaryEndFg": {
+    "message": "新标签在所有标签末尾打开，并立即切换"
+  },
+  "previewSummaryEndBg": {
+    "message": "新标签在所有标签末尾打开，停留在当前页"
+  },
+  "previewSummaryAfterFg": {
+    "message": "新标签紧跟当前标签右侧打开，并立即切换"
+  },
+  "previewSummaryAfterBg": {
+    "message": "新标签紧跟当前标签右侧打开，停留在当前页"
+  },
+  "previewSummaryPaused": {
+    "message": "超级拖拽已暂停，工具栏恢复功能仍可正常使用"
+  },
+  "guideHeading": {
+    "message": "恢复与手势速查"
+  },
+  "guideRestoreClickTitle": {
+    "message": "一键恢复标签页"
+  },
+  "guideRestoreClickHint": {
+    "message": "左键点图标，立即恢复最近关闭标签页"
+  },
+  "guideRestoreMenuTitle": {
+    "message": "近期列表与全部恢复"
+  },
+  "guideRestoreMenuHint": {
+    "message": "右键点图标，按列表挑单页或恢复全部"
+  },
+  "guideCancelTitle": {
+    "message": "随时取消拖拽"
+  },
+  "guideCancelHint": {
+    "message": "拖动途中按 Esc 或拖出窗口即可取消"
   }
 }

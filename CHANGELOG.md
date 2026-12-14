@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.2 — 2026-12-14
+
+- Switch the settings page to a dedicated standalone tab (`options_ui.open_in_tab: true`) with an asymmetric two-column desktop layout (collapsing cleanly on narrow windows), eliminating `about:addons` inline frame background seams across Firefox themes.
+- Add a standalone brand header with SVG favicon, dynamic version badge, and a one-click **Reset defaults** action.
+- Add a right-hand companion column featuring a live mini tab-bar preview (reflecting tab placement, foreground/background mode, and paused state in real time), a 1:1 pixel trigger-distance ruler, a compact restore & gesture quick guide, and a concise single-line local-privacy note.
+
 ## 1.3.1 — 2026-12-14
 
 - Refine the inline `about:addons` settings UI to blend seamlessly with Firefox light and dark cards: remove the duplicate top brand header, replace nested warm-brown containers with clean neutral surfaces, refine toggle/segmented/slider controls, and use a borderless privacy footnote.
