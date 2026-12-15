@@ -90,6 +90,7 @@ assert.equal(state.refreshCount, refreshesBeforeBlur, "WINDOW_ID_NONE must not t
 state.windowId = 1;
 state.history = Array.from({ length: 12 }, (_, idx) => entry(1, "W" + (idx + 1)));
 state.history[0].tab.title = "Drag & Restore Q&A";
+state.history[1] = { tab: { windowId: 1, sessionId: "W2" } };
 await ctx.scheduleMenuRebuild();
 assert.equal(state.menus.filter((x) => x.id?.startsWith("restore-session::")).length, 8, "submenu must list at most 8 items");
 assert.ok(state.titles.at(-1).includes("12"), "tooltip count must reflect all closed tabs in window up to 25");
@@ -98,10 +99,12 @@ const latestItem = state.menus.find((x) => x.id === "restore-latest");
 const recentItem = state.menus.find((x) => x.id === "recent-tabs");
 const restoreAllItem = state.menus.find((x) => x.id === "restore-all");
 const firstSubItem = state.menus.find((x) => x.id === "restore-session::W1");
+const restrictedSubItem = state.menus.find((x) => x.id === "restore-session::W2");
 assert.equal(latestItem.title, "restoreLatestMenu(&U)", "non-mac CJK menu must append explicit letter accesskey U");
 assert.equal(recentItem.title, "recentTabsMenuWithCount (12)(&L)", "recent-tabs menu must show real count and letter accesskey L");
 assert.equal(restoreAllItem.title, "restoreAllMenuWithCount (12)(&A)", "restore-all menu must show real count and letter accesskey A");
 assert.equal(firstSubItem.title, "Drag && Restore Q&&A", "submenu tab titles must escape literal ampersands");
+assert.equal(restrictedSubItem.title, "untitledTab", "closed internal/restricted tabs without title or url must use fallback label");
 
 // Helper formatting checks across platforms and locales
 assert.equal(ctx.formatMenuTitle("恢复最近关闭的标签页", "U", false), "恢复最近关闭的标签页(&U)");
