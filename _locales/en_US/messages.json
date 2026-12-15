@@ -95,9 +95,6 @@
   "minDistanceHint": {
     "message": "Avoid accidental triggers on tiny drags (4–64 px)"
   },
-  "privacyHint": {
-    "message": "Runs locally with no data collection; only text search needs permission."
-  },
   "savedMessage": {
     "message": "Saved"
   },

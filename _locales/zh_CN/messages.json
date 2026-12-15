@@ -95,9 +95,6 @@
   "minDistanceHint": {
     "message": "避免轻微拖动时误触发（4–64 像素）"
   },
-  "privacyHint": {
-    "message": "本地运行，不收集数据；仅文字搜索需授权。"
-  },
   "savedMessage": {
     "message": "已保存"
   },

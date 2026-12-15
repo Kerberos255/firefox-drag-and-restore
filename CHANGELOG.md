@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.3 — 2026-12-15
+
+- Promote the **Enable super drag** master switch to a full-width top bar and align the four cards beneath it in an equal-height 2×2 desktop grid so both columns stay flush on top and bottom edges.
+- Unify section headers outside all cards across both columns, add subtle row dividers to the restore & tips card, and remove the redundant bottom privacy footnote from the settings page.
+
 ## 1.3.2 — 2026-12-14
 
 - Switch the settings page to a dedicated standalone tab (`options_ui.open_in_tab: true`) with an asymmetric two-column desktop layout (collapsing cleanly on narrow windows), eliminating `about:addons` inline frame background seams across Firefox themes.

@@ -137,7 +137,7 @@ select {
   margin: 0 auto;
   padding: 36px 28px 40px;
   display: grid;
-  gap: 24px;
+  gap: 20px;
 }
 
 /* Brand Header */
@@ -147,6 +147,7 @@ select {
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
+  margin-bottom: 4px;
 }
 
 .brand {
@@ -267,32 +268,25 @@ select {
   outline-offset: 2px;
 }
 
-/* Asymmetric Two-Column Workspace */
+/* Flush 2x2 Asymmetric Workspace Grid */
 .workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 316px;
-  gap: 22px;
-  align-items: start;
-}
-
-.main-column {
-  display: grid;
-  gap: 16px;
-  min-width: 0;
-}
-
-.side-column {
-  display: grid;
-  gap: 16px;
-  min-width: 0;
-  position: sticky;
-  top: 24px;
+  grid-template-columns: minmax(0, 1fr) 326px;
+  gap: 20px 22px;
+  align-items: stretch;
 }
 
 /* Section wrapper & heading */
 .section-block {
-  display: grid;
-  gap: 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.section-block > .settings-group,
+.section-block > .side-card {
+  flex: 1 1 auto;
 }
 
 .group-head {
@@ -300,7 +294,7 @@ select {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 20px;
+  min-height: 22px;
   padding: 0 4px;
 }
 
@@ -646,32 +640,26 @@ select {
   border: 1px solid var(--card-border);
   border-radius: 13px;
   box-shadow: var(--card-shadow);
-  padding: 15px 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.preview-body {
   display: grid;
   gap: 12px;
-}
-
-.side-card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.side-card-head h2 {
-  margin: 0;
-  font-size: 12.5px;
-  font-weight: 650;
-  color: var(--text);
 }
 
 .mode-pill {
   display: inline-flex;
   align-items: center;
-  padding: 2px 8px;
+  padding: 1px 8px;
   border-radius: 999px;
   font-size: 11px;
   font-weight: 600;
+  line-height: 1.5;
   background: var(--accent-soft);
   color: var(--accent);
   border: 1px solid var(--accent-border);
@@ -830,10 +818,10 @@ select {
 }
 
 .mini-viewport {
-  padding: 11px 12px;
+  padding: 13px 12px;
   background: var(--mini-vp);
   display: grid;
-  gap: 6px;
+  gap: 7px;
 }
 
 .vp-line {
@@ -864,7 +852,7 @@ select {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding-top: 11px;
+  padding-top: 12px;
   border-top: 1px solid var(--divider);
 }
 
@@ -909,18 +897,37 @@ select {
 }
 
 /* Quick Guide Card */
+.guide-card {
+  padding: 0;
+}
+
 .guide-list {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  gap: 12px;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
 }
 
 .guide-item {
+  position: relative;
+  flex: 1 1 0;
   display: flex;
-  align-items: flex-start;
-  gap: 10px;
+  align-items: center;
+  gap: 11px;
+  padding: 13px 16px;
+}
+
+.guide-item + .guide-item::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 16px;
+  height: 1px;
+  background: var(--divider);
+  pointer-events: none;
 }
 
 .guide-icon {
@@ -933,7 +940,6 @@ select {
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  margin-top: 1px;
 }
 
 .guide-icon-kbd {
@@ -964,27 +970,6 @@ select {
   line-height: 1.45;
 }
 
-/* Borderless Privacy Footnote */
-.privacy-note {
-  display: flex;
-  align-items: flex-start;
-  gap: 7px;
-  padding: 2px 4px 0;
-  color: var(--muted);
-  opacity: 0.84;
-}
-
-.privacy-icon {
-  flex-shrink: 0;
-  margin-top: 2px;
-}
-
-.privacy-note p {
-  margin: 0;
-  font-size: 11.5px;
-  line-height: 1.5;
-}
-
 @media (max-width: 860px) {
   .shell {
     max-width: 680px;
@@ -996,8 +981,20 @@ select {
     gap: 18px;
   }
 
-  .side-column {
-    position: static;
+  .block-targets {
+    order: 1;
+  }
+
+  .block-behavior {
+    order: 2;
+  }
+
+  .block-preview {
+    order: 3;
+  }
+
+  .block-guide {
+    order: 4;
   }
 }
 

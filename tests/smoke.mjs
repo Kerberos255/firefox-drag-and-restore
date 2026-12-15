@@ -10,7 +10,7 @@ function assert(value, message) {
 }
 
 assert(manifest.manifest_version === 3, "manifest_version must be 3");
-assert(manifest.version === "1.3.2", "manifest version must be 1.3.2");
+assert(manifest.version === "1.3.3", "manifest version must be 1.3.3");
 assert(manifest.options_ui?.open_in_tab === true, "options_ui must open in a standalone tab");
 assert(Number.parseFloat(manifest.browser_specific_settings.gecko.strict_min_version) >= 140,
   "strict_min_version must support data_collection_permissions");

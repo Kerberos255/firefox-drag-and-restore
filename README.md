@@ -52,7 +52,7 @@ Requires Python 3 only:
 python tools/build.py
 ```
 
-Output: `dist/drag-and-restore-1.3.2.xpi`.
+Output: `dist/drag-and-restore-1.3.3.xpi`.
 
 ## Test
 
